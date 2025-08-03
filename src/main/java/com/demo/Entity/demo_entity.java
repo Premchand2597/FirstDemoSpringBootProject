@@ -25,5 +25,13 @@ public class demo_entity {
 	public String toString() {
 		return "demo_entity [id=" + id + ", name=" + name + "]";
 	}
-	
+	public demo_entity(int id, String name) {
+		super();
+		this.id = id;
+		this.name = name;
+	}
+	public demo_entity() {
+		super();
+		// TODO Auto-generated constructor stub
+	}	
 }
