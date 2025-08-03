@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="ISO-8859-1">
+<title>Insert title here</title>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<style>
+    /* Style for the popup */
+    .popup {
+        display: none;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 9999;
+    }
+    .popup-content {
+        background-color: #fefefe;
+        margin: 10% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+    }
+    
+    .sampleTable{
+		width: 100%;
+		border-collapse: separate;
+	}
+	
+	.sampleTable th, td{
+		border: 1px solid black;
+	}
+	
+</style>
+
+</head>
+<body>
+	<div style="display: flex; justify-content: space-between;">
+	    <div>
+	        <textarea id="text_area" cols="40" rows="15"></textarea>
+	        <button type="button" id="submit_btn" onclick="insertData();">Submit</button>
+	    </div>
+	    <div style="width: 30vw; height: 50vh; overflow: auto;" id="tableDiv"></div>
+    </div>
+    
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>name</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"> </tbody>
+        </table>
+    </div>
+    
+    <div id="editPopup" class="popup">
+        <div class="popup-content">
+            <h2>Edit Record</h2>
+            <input type="text" id="auto_id">
+            <textarea id="popup_text_area" cols="40" rows="15"></textarea>
+            <input type="button" value="Update">
+        </div>
+    </div>
+    
+    
+    <script>
+        
+        function insertData(){
+                var name = $('#text_area').val().trim();
+                // Replace special characters before inserting into the database
+                name = name.replace(/\n/g, "&new_line;")
+                           .replace(/</g, "&lt;")
+                           .replace(/>/g, "&gt;")
+                           .replace(/"/g, "'")
+                           .replace(/'/g, "&apos;")
+                           .replace(/\//g, "&slash;");
+                
+                $.ajax({
+                type: 'POST', 
+                url: 'insertQuestionsData', 
+                data: {
+                        "name": name
+                },
+                success: function(response) {
+                    alert('Record inserted successfully!');
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error updating record:');
+                    console.log('XHR object:', xhr);
+                    console.log('Status:', status);
+                    console.log('Error:', error);
+                    alert('Error inserting record. Please try again.');
+                }
+            }); 
+        }
+        
+        
+        $.ajax({
+        type: 'GET',
+        url: 'getData',
+        success: function (data) {
+			
+			
+            var tableBody = $('#tbody');
+            tableBody.empty();
+
+            for (var i = 0; i < data.length; i++) {
+                var rowData = data[i];
+                // Restore special characters when retrieving data
+                var name = rowData.name.replace(/&new_line;/g, "<br>")
+                                       .replace(/&lt;/g, "'<'")
+                                       .replace(/&gt;/g, "'>'")
+                                       .replace(/&quot;/g, "\"")
+                                       .replace(/&apos;/g, "'")
+                                       .replace(/&slash;/g, "/");
+                
+                var newRow = $("<tr>");
+                newRow.append("<td>" + rowData.id + "</td>");
+                // Escape the name properly
+                newRow.append("<td>" + name + "</td>");
+                newRow.append("<td><a href='#' onclick='openEditPopup(" + rowData.id + ", \"" + rowData.name.replace(/"/g, '\\"') + "\");'>Edit</a></td>");
+                tableBody.append(newRow);
+            }
+            
+            updateTable(data);
+        },
+        error: function (xhr, status, error) {
+            console.error('Error making AJAX request:');
+            console.log('XHR object:', xhr);
+            console.log('Status:', status);
+            console.log('Error:', error);
+        }
+    });
+    
+    
+function openEditPopup(id, name) {
+    document.getElementById("auto_id").value = id;
+    
+    // Replace special codes with actual characters
+    name = name.replace(/&new_line;/g, "\n")
+               .replace(/&lt;/g, "'<'")
+               .replace(/&gt;/g, "'>'")
+               .replace(/&quot;/g, "\"")
+               .replace(/&apos;/g, "'")
+               .replace(/&slash;/g, "/")
+    
+    
+    // Set the decoded string as the content of the textarea using textContent
+    document.getElementById("popup_text_area").textContent = name;
+    $("#editPopup").show();
+}
+
+
+function updateTable(data) {
+    var tableDiv = $('#tableDiv');
+    tableDiv.empty();
+    
+    if (data.length > 0) {
+        var table = $('<table class="sampleTable">');
+
+        for (var i = 0; i < data.length; i++) {
+            var name = data[i].name.replace(/&new_line;/g, "<br>")
+                                   .replace(/&lt;/g, "<")
+                                   .replace(/&gt;/g, ">")
+                                   .replace(/&quot;/g, "\"")
+                                   .replace(/&apos;/g, "'")
+                                   .replace(/&slash;/g, "/");
+            var newRow = $(
+				'<tr>' +
+                '<th class="th_p" colspan="2">' + data[i].id + '</th>' +
+                '</tr>'+
+                '<tr>' +
+                '<th>Name</th>' +
+                '<td>' + name + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                '<th>Action</th>' +
+                "<td><a href='#' onclick='openEditPopup(" + data[i].id + ", \"" + data[i].name.replace(/"/g, '\\"') + "\");'>Edit</a></td>" +
+                '</tr>');
+
+            table.append(newRow);
+        }
+
+        tableDiv.append(table);
+    }
+}
+
+
+
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns:th="www.thymeleaf.org">
+<head>
+<meta charset="ISO-8859-1">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Register</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css"
+	rel="stylesheet"
+	integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We"
+	crossorigin="anonymous">
+	<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    
+    <style>
+		body {
+		    background-color: #f8f9fa;
+		    font-family: Arial, sans-serif;
+		  }
+		  .navbar {
+		    background-color: #4e5761 !important;
+		   
+		  }
+		  .container {
+		    background-color: #fff;
+		    border-radius: 20px;
+		    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+		    padding: 10px 20px;
+		    margin: 20px auto 0 auto;
+		    width: 900px;
+		    height: auto;
+		  }
+		  
+		  .question_para{
+			  width: 100%;
+			  height: auto;
+			  background-color: #f0f0f0;
+		    border-radius: 5px;
+		    padding: 15px;
+		    font-size: 14px;
+		    margin-bottom: 10px;
+		    font-weight: bold;
+		  }
+		  
+		  .optionsCont{
+			  width: 100%;
+			  height: auto;
+			  background-color: #f0f0f0;
+			  margin-bottom: 10px;
+			  border-radius: 5px;
+			  padding: 15px;
+			  font-size: 14px;
+		  }
+		  
+		  .questionsheader {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		    text-align: center;
+		    border-radius: 5px; /* Add border-radius */
+		    color: black; /* Change text color */
+		    padding:5px;
+		   /*  background-color:#dae8e8; */
+		  }
+		  
+		  .hiddenTextAreaBox{
+			  width: 100%;
+			  height: auto;
+			  /* background-color: yellow; */
+			  margin-bottom: 5px;
+			  display: none;
+		  }
+		  
+		  .radio_and_name_merger{
+			  display: flex;
+			/*  background-color: red; */
+			  align-items: center;
+			  margin: 5px 2px;
+			  padding: 8px;
+		  }
+		  
+		  .op1_radio,.op2_radio,.op3_radio,.op4_radio{
+			  display: block;
+		  }
+		  
+		  .op1_name,.op2_name,.op3_name,.op4_name{
+			  margin-bottom: 0;
+			  margin-left: 5px;
+		  }
+		  
+		  .circle {
+		    display: inline-block;
+		    width: 20px;
+		    height: 20px;
+		    background-color: #007bff; /* Change to a contrasting color */
+		    border-radius: 50%;
+		    text-align: center;
+		    line-height: 20px;
+		    margin-right: 5px;
+		    cursor: pointer; /* Add cursor pointer */
+		}
+
+	</style>
+    
+</head>
+<body>
+	
+<nav class="navbar navbar-expand-lg p-0 navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" style="padding: 0;">
+            <img src="images/logo.png" alt="Your Logo" style="height: 90%;padding:5px 0; width: auto;">
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNavDropdown" style="padding: 0;">
+            <h6 class="text-light fw-bold m-0 me-3">Student ID:<span th:text="${studentId}" id="studentIdSpan" class="text-light"></span></h6>
+        </div>
+    </div>
+</nav>
+	
+
+<div class="container">
+  <div class="questionsheader">
+    <div class="questionsDetails" id="questionsDetails">
+   		 <!-- Circles will be dynamically added here -->
+	</div>
+    <div>
+      <h6>Time Remaining</h6>
+      <span id="timer">00:00:00</span>
+    </div>
+  </div>
+  
+  <p class="question_para" id="question_para"></p>
+  
+ <div id="options-container" class="optionsCont"></div>
+
+   
+   <div class="hiddenTextAreaBox"> 
+	   <textarea id="logicTextArea" class="form-control" rows="5" placeholder="Write your logic here"></textarea>
+    	<textarea id="outputTextArea" class="form-control mt-3 mb-3" rows="5" placeholder="Write your final output here"></textarea>
+	</div>
+   
+   <div class="col-12 col-md-6 offset-md-3 text-center">
+      <button class="btn btn-primary"  id="previous-btn">Previous</button>
+      <button class="btn btn-primary" id="skip-btn">Skip Question</button>
+      <button class="btn btn-primary" id="next-btn">Next</button>
+      <button class="btn btn-success" id="submit-btn">Submit</button>
+    </div>
+  
+</div>
+
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script>
+$(document).ready(function () {
+    var questions = []; // Array to store fetched questions
+    var currentQuestionIndex = 0; // Index of current question being displayed
+    var selectedOptions = {}; // Object to store selected options for each question
+    var logicData = {}; // Object to store logic data for each question
+    var outputData = {}; // Object to store output data for each question
+
+    // Function to restore previously entered data
+    function restorePreviousData() {
+        var questionId = questions[currentQuestionIndex].id;
+        $('#logicTextArea').val(logicData[questionId] || '');
+        $('#outputTextArea').val(outputData[questionId] || '');
+    }
+
+    // Call restorePreviousData() after the page has loaded
+    $(window).on('load', function() {
+        restorePreviousData();
+    });
+
+    // Function to append question and options to HTML
+    function appendQuestionAndOptions(question) {
+        $('#question_para').text(question.question);
+        // Check if options are available for the current question
+        if (question.option1 && question.option2 && question.option3 && question.option4) {
+            $('#options-container').empty(); // Clear previous options
+            // Append options with radio buttons
+            for (var i = 1; i <= 4; i++) {
+                var option = question['option' + i];
+                var radioBtn = $('<input type="radio" class="option-radio" name="myRadio">')
+                    .attr('id', 'op' + i + '_radio_' + question.id)
+                    .val(option);
+                var label = $('<label>').text(option);
+                $('#options-container').append($('<div class="radio_and_name_merger">').append(radioBtn).append(label));
+
+                // Check if this option was selected previously for this question
+                if (selectedOptions[question.id] === option) {
+                    radioBtn.prop('checked', true);
+                }
+            }
+            $('#options-container').show(); // Display options container
+            $('.hiddenTextAreaBox').hide(); // Hide hidden text area box
+        } else {
+            $('#options-container').hide(); // Hide options container
+            $('.hiddenTextAreaBox').show(); // Display hidden text area box
+        }
+    }
+
+    // Function to fetch questions via AJAX
+    function fetchQuestions() {
+        $.ajax({
+            type: 'GET',
+            url: 'fetchFirstRoundQues',
+            success: function (data) {
+                questions = data;
+                appendQuestionAndOptions(questions[currentQuestionIndex]);
+                appendCircles(); // Add circles after fetching questions
+                restorePreviousData(); // Restore previously entered data
+            },
+            error: function (xhr, status, error) {
+                console.error("Error invoking data:", error);
+            }
+        });
+    }
+
+    // Call fetchQuestions to load questions initially
+    fetchQuestions();
+    
+    // Function to clear text areas
+    function clearTextAreas() {
+        $('#logicTextArea').val('');
+        $('#outputTextArea').val('');
+    }
+
+   // Event listener for Next button
+$('#next-btn').on('click', function () {
+    var questionId = questions[currentQuestionIndex].id;
+    selectedOptions[questionId] = $('input[name="myRadio"]:checked').val();
+    logicData[questionId] = $('#logicTextArea').val(); // Store logic data
+    outputData[questionId] = $('#outputTextArea').val(); // Store output data
+
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= questions.length) {
+        // Handle end of questions
+        alert('End of questions');
+    } else {
+        clearTextAreas();
+        restorePreviousData();
+        appendQuestionAndOptions(questions[currentQuestionIndex]);
+    }
+});
+
+// Event listener for Previous button
+$('#previous-btn').on('click', function () {
+    if (currentQuestionIndex > 0) {
+        var questionId = questions[currentQuestionIndex].id;
+        selectedOptions[questionId] = $('input[name="myRadio"]:checked').val();
+        logicData[questionId] = $('#logicTextArea').val(); // Store logic data
+        outputData[questionId] = $('#outputTextArea').val(); // Store output data
+
+        currentQuestionIndex--;
+        restorePreviousData();
+        appendQuestionAndOptions(questions[currentQuestionIndex]);
+    } else {
+        alert('This is the first question');
+    }
+});
+
+    
+
+    // Event listener for Skip button
+    $('#skip-btn').on('click', function () {
+        currentQuestionIndex++;
+        if (currentQuestionIndex >= questions.length) {
+            // Handle end of questions
+            alert('End of questions');
+        } else {
+            // Store selected option value for current question, if any
+            var selectedOption = $('input[name="myRadio"]:checked').val();
+            var questionId = questions[currentQuestionIndex - 1].id;
+            selectedOptions[questionId] = selectedOption;
+            logicData[questionId] = $('#logicTextArea').val(); // Store logic data
+
+            // Append next question and options
+            appendQuestionAndOptions(questions[currentQuestionIndex]);
+        }
+    });
+
+    // Event listener for circle click
+    $(document).on('click', '.circle', function () {
+        var index = $(this).index();
+        handleCircleClick(index);
+    });
+
+    // Function to handle circle click
+function handleCircleClick(index) {
+    currentQuestionIndex = index;
+    var question = questions[currentQuestionIndex];
+    
+    // Update logic and output text areas based on question type
+    $('#logicTextArea').val(logicData[question.id] || '');
+    $('#outputTextArea').val(outputData[question.id] || '');
+    
+    appendQuestionAndOptions(question);
+}
+
+    // Function to append circles for question navigation
+    function appendCircles() {
+        $('#questionsDetails').empty(); // Clear previous circles
+        for (var j = 0; j < questions.length; j++) {
+            var circle = $('<div>').addClass('circle').text(j + 1);
+            $('#questionsDetails').append(circle);
+        }
+    }
+
+// Function to prepare data before submission
+function prepareDataBeforeSubmission() {
+    var dataToSend = [];
+    questions.forEach(function (question) {
+        var questionId = question.id;
+        var selectedOption = '';
+        var logic = '';
+
+        // Check if the question is of option type
+        if (question.option1 && question.option2 && question.option3 && question.option4) {
+            selectedOption = selectedOptions[questionId] || ''; // Use empty string if no option selected
+        } else {
+            // If it's a text area type question, append the output from outputTextArea to selectedOption
+            logic = logicData[questionId] || ''; // Use empty string if no logic data
+            selectedOption = (outputData[questionId] || '') + (outputData[questionId] && selectedOptions[questionId] ? ' || ' : '') + (selectedOptions[questionId] || ''); // Concatenate outputData and selectedOptions with ' || ' separator
+        }
+
+        // Remove trailing ' || ' and leading/trailing ','
+        selectedOption = selectedOption.replace(/(^\s*,)|(,\s*$)/g, '').replace(/\s*\|\|\s*/g, ' || ');
+
+        dataToSend.push({ questionId: questionId, selectedOption: selectedOption, logic: logic });
+    });
+
+    return dataToSend;
+}
+
+
+
+    // Event listener for Submit button
+    $('#submit-btn').on('click', function () {
+    var dataToSend = prepareDataBeforeSubmission();
+
+    console.log(JSON.stringify(dataToSend));
+
+    // Log selectedOption for each question
+    dataToSend.forEach(function (questionData) {
+        console.log(questionData.selectedOption);
+    });
+
+    // Send prepared data to server
+    /*  $.ajax({
+        type: 'POST',
+        url: '/submitAnswers',
+        contentType: 'application/json',
+        data: JSON.stringify(dataToSend),
+        success: function (response) {
+            console.log('Answers submitted successfully:', response);
+            // Optionally, display a success message or perform further actions
+        },
+        error: function (xhr, status, error) {
+            console.error('Error submitting answers:', error);
+            // Optionally, display an error message or perform error handling
+        }
+    }); */
+});
+
+
+
+    // Event listener for radio button selection
+    $(document).on('change', '.option-radio', function () {
+        console.log($(this).val()); // Log selected option value
+    });
+});
+
+
+
+</script>
+
+
+</body>
+</html>
